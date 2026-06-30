@@ -24,40 +24,22 @@ dropdownItems.forEach(item => {
   });
 });
 
-// Formspree AJAX Submission Handler
-const contactForm = document.getElementById('contactForm');
-if (contactForm) {
-  contactForm.addEventListener('submit', async function(event) {
-    event.preventDefault();
-    const form = event.target;
-    const data = new FormData(form);
-    const submitBtn = form.querySelector('button[type="submit"]');
-    if(submitBtn) { submitBtn.innerText = 'Submitting...'; submitBtn.disabled = true; }
-
-    try {
-      const ajaxAction = form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
-      const response = await fetch(ajaxAction, {
-        method: form.method,
-        body: data,
-        headers: {
-            'Accept': 'application/json'
-        }
-      });
-      if (response.ok) {
-        alert('RFQ Submitted Successfully!');
-        form.reset();
-      } else {
-        const responseData = await response.json();
-        if (Object.hasOwn(responseData, 'errors')) {
-          alert(responseData.errors.map(error => error.message).join(', '));
-        } else {
-          alert('Oops! There was a problem submitting your form');
+// Handle File Upload UI Updates
+document.addEventListener("DOMContentLoaded", () => {
+  const fileInputs = document.querySelectorAll('input[type="file"]');
+  fileInputs.forEach(input => {
+    input.addEventListener('change', function(e) {
+      const fileUploadDiv = this.closest('.file-upload');
+      if (fileUploadDiv) {
+        const pTag = fileUploadDiv.querySelector('p');
+        if (pTag) {
+          if (this.files && this.files.length > 0) {
+            pTag.innerHTML = `Selected File: <strong>${this.files[0].name}</strong>`;
+          } else {
+            pTag.innerHTML = `Drag & Drop Your RFQ/Technical Document (PDF, Word) here or <strong>Browse</strong>`;
+          }
         }
       }
-    } catch (error) {
-      alert('Oops! There was a problem submitting your form');
-    } finally {
-      if(submitBtn) { submitBtn.innerText = 'Submit Enquiry'; submitBtn.disabled = false; }
-    }
+    });
   });
-}
+});
